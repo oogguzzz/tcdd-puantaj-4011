@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCDD Puantaj Defteri (4011) & Manevra Cetveli</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>TCDD Puantaj (4011) &amp; Manevra Cetveli</h1>
+        <p>Aylık çalışma bilgilerinizi girin; sistem kurallara göre 4011, arka sayfa ve Excel (.xlsx) dosyasını otomatik oluştursun.</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-light" id="btnLoadSample">Kasım Örneğini Yükle</button>
+        <button type="button" class="btn btn-light" id="btnResetMonth">Ayı Temizle</button>
+        <button type="button" class="btn btn-success" id="btnDownloadExcel">Excel (.xlsx) İndir</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Personel & Dönem Bilgileri -->
+    <section class="card">
+      <div class="card-title">
+        <span>Personel ve Dönem Bilgileri</span>
+        <span class="muted" id="saveStatus">Tarayıcıya otomatik kaydediliyor</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpAdSoyad">Adı Soyadı</label>
+          <input type="text" id="inpAdSoyad" placeholder="Örn: Oğuzhan Bıçakçı" />
+        </div>
+        <div class="field">
+          <label for="inpPersonelNo">Personel No</label>
+          <input type="text" id="inpPersonelNo" placeholder="Örn: 10006644" />
+        </div>
+        <div class="field">
+          <label for="inpSicilNo">Sicil No</label>
+          <input type="text" id="inpSicilNo" placeholder="Örn: 111090" />
+        </div>
+        <div class="field">
+          <label for="selMonth">Ay</label>
+          <select id="selMonth"></select>
+        </div>
+        <div class="field">
+          <label for="inpYear">Yıl</label>
+          <input type="number" id="inpYear" min="2020" max="2040" />
+        </div>
+        <div class="field">
+          <label for="inpResmiTatil">Resmi Tatil Gün Sayısı</label>
+          <input type="number" id="inpResmiTatil" min="0" max="15" value="0" />
+        </div>
+      </div>
+
+      <details class="advanced-settings">
+        <summary>İşyeri ve Unvan Ayarları (Varsayılan: Marşandiz Gar / Tren Teşkil İşçisi)</summary>
+        <div class="form-grid" style="margin-top: 10px;">
+          <div class="field">
+            <label for="inpBolge">Bölge</label>
+            <input type="text" id="inpBolge" />
+          </div>
+          <div class="field">
+            <label for="inpServis">Servis Müdürlüğü</label>
+            <input type="text" id="inpServis" />
+          </div>
+          <div class="field">
+            <label for="inpMudurluk">Gar / İşyeri Müdürlüğü</label>
+            <input type="text" id="inpMudurluk" />
+          </div>
+          <div class="field">
+            <label for="inpUnvan">Unvanı</label>
+            <input type="text" id="inpUnvan" />
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Canlı Özet KPI'lar -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Doğrulama Uyarıları -->
+    <section class="alerts-box" id="alertsBox"></section>
+
+    <!-- Sekmeler -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="tab-auto">1. Hızlı Otomatik Oluştur (Özet Giriş)</button>
+      <button type="button" class="tab-btn" data-tab="tab-model">2. 4011 Tablosu &amp; Arka Sayfa (Önizleme / Düzenleme)</button>
+      <button type="button" class="tab-btn" data-tab="tab-real">3. Günlük Takvim (Tek Tek Düzenle)</button>
+      <button type="button" class="tab-btn" data-tab="tab-tools">4. Yedekleme &amp; Kurallar</button>
+    </div>
+
+    <!-- SEKME 1: Özet Girişten Otomatik Oluştur -->
+    <section class="tab-panel active card" id="tab-auto">
+      <div class="card-title">
+        <span>Aylık Özet Bilgilerini Girin — Tablo Otomatik Hazırlansın</span>
+      </div>
+      <p class="muted" style="margin-top:0;">
+        Toplam çalıştığınız saati, kaç gün gece/ambar yaptığınızı, iş treni günlerinizi ve arka sayfa manevra saatlerinizi yazıp
+        <strong>Otomatik Tablo Oluştur</strong> butonuna basın. Kalan tüm günler Gündüz (Gar Manevra) ve 6 günde 1 Dinlenme kuralına göre yerleştirilir.
+      </p>
+
+      <div class="form-grid" style="margin-bottom: 14px;">
+        <div class="field">
+          <label for="autoTotalHours">Toplam Çalışılan Saat (Fiili)</label>
+          <input type="number" id="autoTotalHours" step="0.5" min="0" max="400" placeholder="Örn: 196.5" />
+        </div>
+        <div class="field">
+          <label for="autoNightCount">Gece Vardiyası Sayısı (18:00–08:00)</label>
+          <input type="number" id="autoNightCount" step="1" min="0" max="20" placeholder="Örn: 4" />
+        </div>
+        <div class="field">
+          <label for="autoAmbarCount">Ambar Gün Sayısı (Otomatik Akımtek 2s)</label>
+          <input type="number" id="autoAmbarCount" step="1" min="0" max="26" placeholder="Örn: 3" />
+        </div>
+        <div class="field">
+          <label for="autoAdfHours">ADF Manevra (Toplam Saat)</label>
+          <input type="number" id="autoAdfHours" step="1" min="0" max="40" placeholder="Örn: 4" />
+        </div>
+        <div class="field">
+          <label for="autoAnaikmalHours">Anaikmal Manevra (Toplam Saat)</label>
+          <input type="number" id="autoAnaikmalHours" step="1" min="0" max="40" placeholder="Örn: 2" />
+        </div>
+        <div class="field">
+          <label for="autoRaykaynakHours">Raykaynak Manevra (Toplam Saat)</label>
+          <input type="number" id="autoRaykaynakHours" step="1" min="0" max="40" placeholder="Örn: 0" />
+        </div>
+      </div>
+
+      <div class="alert alert-info" id="autoPreviewHint" style="margin-bottom: 14px;"></div>
+
+      <div class="card" style="background: var(--surface-alt); margin-bottom: 14px;">
+        <div class="card-title">
+          <span>İş Trenine Gidilen Günler (Gar Dönüş Saatine Otomatik +0:30 Eklenir)</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAddAutoIsTreni">+ İş Treni Günü Ekle</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ayın Günü</th>
+                <th>Başlangıç</th>
+                <th>Gar Dönüş Saati</th>
+                <th>4011 Bitiş &amp; Fiili (Otomatik +0:30)</th>
+                <th>Tren No</th>
+                <th>Çalıştığı Güzergah</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="autoIsTreniBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" id="btnGenerateAuto">Otomatik 4011 &amp; Arka Sayfa Oluştur</button>
+        <button type="button" class="btn btn-success" id="btnGenerateAndDownload">Oluştur ve Excel (.xlsx) İndir</button>
+      </div>
+    </section>
+
+    <!-- SEKME 2: 4011 & Arka Sayfa Önizleme / Elle Düzenleme -->
+    <section class="tab-panel" id="tab-model">
+      <div class="card">
+        <div class="card-title">
+          <span>Ön Sayfa: Puantaj Defteri (4011) — İsterseniz Hücreleri Elle Düzenleyebilirsiniz</span>
+          <span class="muted" id="modelSubtotals"></span>
+        </div>
+        <div class="model-grid">
+          <div class="table-wrap">
+            <table class="model-table">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Görev</th>
+                  <th>Dinlenme</th>
+                  <th>Vardiya Saatleri (Başl. / Bitiş / Mola dk)</th>
+                  <th>Fiili</th>
+                  <th>Gece</th>
+                </tr>
+              </thead>
+              <tbody id="modelLeftBody"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="model-table">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Görev</th>
+                  <th>Dinlenme</th>
+                  <th>Vardiya Saatleri (Başl. / Bitiş / Mola dk)</th>
+                  <th>Fiili</th>
+                  <th>Gece</th>
+                </tr>
+              </thead>
+              <tbody id="modelRightBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="model-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>Arka Sayfa Sol: Manevra Tazminat Cetveli (M.2062)</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnAddManevra">+ Manevra Ekle</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gün</th>
+                  <th>İstasyon</th>
+                  <th>Başlangıç</th>
+                  <th>Bitiş</th>
+                  <th>Merkez</th>
+                  <th>Süre</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="backManevraBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Arka Sayfa Sağ: İş Treni Ödeneği (M.5513)</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnAddIsTreni">+ İş Treni Ekle</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Gün</th>
+                  <th>Tren No</th>
+                  <th>Çalıştığı Güzergah</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="backIsTreniBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: Günlük Takvimden Tek Tek Giriş -->
+    <section class="tab-panel card" id="tab-real">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <strong>Gece Artan (+4.30 saat) Dağıtımı:</strong>
+          <select id="selOverflowMode" class="inline-select">
+            <option value="auto">Otomatik (Tek gecelerde ekstra gece, çiftlerde gündüz)</option>
+            <option value="day">Gündüz Vardiyası Olarak Dağıt (08:00-18:00 / 19:00)</option>
+            <option value="night">Mümkün Olduğunca Ekstra Gece (23:00-07:00) Yap</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary btn-sm" id="btnRebuildModel">Takvimden 4011 Tablosunu Yenile</button>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-top:0;">
+        Günleri tarih bazında tek tek seçmek isterseniz bu takvimi kullanabilirsiniz. (Özet giriş için Sekme 1'i kullanın.)
+      </p>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Çalışma Türü</th>
+              <th>Detay / Arka Sayfa (Manevra &amp; İş Treni)</th>
+            </tr>
+          </thead>
+          <tbody id="realPlanBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEKME 4: Yedekleme & Kurallar -->
+    <section class="tab-panel card" id="tab-tools">
+      <h2 class="card-title">Yedekleme ve Veri Aktarımı</h2>
+      <p class="muted">
+        Verileriniz otomatik olarak bu tarayıcıda saklanır. Başka bilgisayara veya telefona taşımak için JSON yedeği alıp yükleyebilirsiniz.
+      </p>
+      <div class="toolbar-group" style="margin-bottom: 18px;">
+        <button type="button" class="btn btn-primary" id="btnExportJson">Yedek İndir (.json)</button>
+        <label class="btn btn-outline" style="cursor:pointer;">
+          Yedek Yükle (.json)
+          <input type="file" id="inpImportJson" accept=".json,application/json" style="display:none;" />
+        </label>
+        <button type="button" class="btn btn-danger-outline" id="btnHardReset">Tüm Tarayıcı Kaydını Sıfırla</button>
+      </div>
+
+      <h2 class="card-title">Uygulanan Puantaj Kuralları</h2>
+      <ul class="rules-list">
+        <li><strong>Gündüz (Gar Manevra):</strong> <code>08:00–19:00</code> (1 saat mola düşülerek <strong>10.00 saat</strong> fiili). <strong>ADF</strong>, <strong>Anaikmal</strong> ve <strong>Raykaynak</strong> manevraları 2'şer saatlik dilimler halinde bu günlere denk getirilir.</li>
+        <li><strong>Ambar:</strong> <code>08:00–18:00</code> (1 saat mola düşülerek <strong>09.00 saat</strong> fiili). Ön sayfada <em>Ambar</em>, arka sayfada aynı tarihe otomatik <em>Akımtek (2 saat)</em> işlenir.</li>
+        <li><strong>Gece Vardiyası (18:00–08:00):</strong> Her gerçek gece 12 saat sayılır ve artan 4.30 saatlik süreler gündüze değil, <strong>ekstra gece (`23:00–07:00`, 7.5 saat fiili / 6.5 saat gece)</strong> olarak tamamlanır (örn. 1 gece → 2 gece `15s` yazılır; fark Gündüz günlerinden 1–2 saat düşülerek toplam saat sabit tutulur).</li>
+        <li><strong>İş Treni:</strong> Mola yapılmadığı için girilen Gar dönüş saatine otomatik <strong>+0:30</strong> eklenir (örn. `18:00` dönüş → `18:30` bitiş = `10:30` fiili) ve arka sağ tabloya (**M.5513**) işlenir.</li>
+        <li><strong>6 Günde 1 Dinlenme:</strong> Aralıksız 7 gün çalışmaya izin verilmez; tablo en az 6 günde 1 <em>Dinlenme</em> olacak şekilde oluşturulur ve doğrulanır.</li>
+        <li><strong>Aylık Hedef &amp; Fazla Mesai:</strong> <code>(Aydaki Gün Sayısı - Pazar Sayısı - Resmi Tatil) × 7.5</code> saat. Fiili toplam bu süreyi aşarsa aradaki fark <strong>Fazla Mesai</strong> olarak hesaplanır.</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="vendor/exceljs.min.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/excel-export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
