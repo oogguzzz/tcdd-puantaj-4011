@@ -148,7 +148,7 @@
     // Sütun genişlikleri (1..15 Sol yarı, 16..30 Sağ yarı)
     const halfColWidths = [
       8.5, // TARİH
-      10.5, // VERİLEN GÖREV
+      13.0, // VERİLEN GÖREV
       7.5, // VEKALET İŞYERİ
       3.8, // BAŞ SAAT
       3.8, // BAŞ DK
@@ -158,9 +158,9 @@
       3.8, // FİİLİ DK
       3.8, // GECE SAAT
       3.8, // GECE DK
-      3.6, // HAFTA TATİLİ
-      3.6, // VARDİYA DEĞİŞİMİ
-      3.6, // ULUSAL BAYRAM
+      4.0, // HAFTA TATİLİ
+      4.0, // VARDİYA DEĞİŞİMİ
+      4.0, // ULUSAL BAYRAM
       6.5  // İŞYERİ AMİRİ
     ];
     for (let i = 0; i < 15; i++) {
@@ -187,48 +187,50 @@
     // Sol personel bilgi kutusu (Satır 3..5)
     setMergedCell(ws1, 3, 1, 3, 2, 'ADI SOYADI', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
     setMergedCell(ws1, 3, 3, 3, 7, profile.adSoyad, { font: FONT_DATA_BOLD });
-    setMergedCell(ws1, 3, 8, 3, 9, 'PERSONEL NO', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 3, 10, 3, 15, profile.personelNo, { font: FONT_DATA_BOLD });
+    setMergedCell(ws1, 3, 8, 3, 11, 'PERSONEL NO', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
+    setMergedCell(ws1, 3, 12, 3, 15, profile.personelNo, { font: FONT_DATA_BOLD });
 
     setMergedCell(ws1, 4, 1, 4, 2, 'UNVANI', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
     setMergedCell(ws1, 4, 3, 4, 7, profile.unvan, { font: FONT_DATA_BOLD });
-    setMergedCell(ws1, 4, 8, 4, 9, 'SİCİL NO', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 4, 10, 4, 15, profile.sicilNo, { font: FONT_DATA_BOLD });
+    setMergedCell(ws1, 4, 8, 4, 11, 'SİCİL NO', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
+    setMergedCell(ws1, 4, 12, 4, 15, profile.sicilNo, { font: FONT_DATA_BOLD });
 
     setMergedCell(ws1, 5, 1, 5, 2, 'AYI', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
     setMergedCell(ws1, 5, 3, 5, 7, `${monthName} ${year}`, { font: FONT_DATA_BOLD });
-    setMergedCell(ws1, 5, 8, 5, 9, 'PERSONEL İMZASI', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 5, 10, 5, 15, '', { font: FONT_DATA });
+    setMergedCell(ws1, 5, 8, 5, 11, 'PERSONEL İMZASI', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
+    setMergedCell(ws1, 5, 12, 5, 15, '', { font: FONT_DATA });
+
+    const FONT_LABEL_SM = { name: 'Calibri', size: 7, bold: true };
 
     // Sağ üst özet kutusu (Satır 2..5) -> alt toplam hücrelerine formülle bağlı
     setMergedCell(ws1, 2, 16, 2, 19, 'FAZLA MESAİ SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 2, 20, 2, 21, { formula: 'T44', result: summary.overtimeHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
-    setMergedCell(ws1, 2, 22, 2, 26, 'VARDİYALI ÇALIŞMA SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 2, 27, 2, 30, { formula: 'Z42', result: summary.totalFiiliHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 2, 20, 2, 21, { formula: 'T44', result: summary.overtimeHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
+    setMergedCell(ws1, 2, 22, 2, 26, 'VARDİYALI ÇALIŞMA SAATİ', { font: FONT_LABEL_SM, alignment: { horizontal: 'left', vertical: 'middle', wrapText: true } });
+    setMergedCell(ws1, 2, 27, 2, 30, { formula: 'Z42', result: summary.totalFiiliHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
 
-    setMergedCell(ws1, 3, 16, 3, 19, 'GECE ÇALIŞMA GÜNÜ / SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 3, 20, 3, 21, { formula: 'Z45', result: summary.totalGeceHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
-    setMergedCell(ws1, 3, 22, 3, 26, 'HAFTA TATİLİ ÇALIŞMA SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 3, 27, 3, 30, { formula: 'Z46', result: summary.haftaTatiliHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 3, 16, 3, 19, 'GECE ÇALIŞMA GÜNÜ / SAATİ', { font: FONT_LABEL_SM, alignment: { horizontal: 'left', vertical: 'middle', wrapText: true } });
+    setMergedCell(ws1, 3, 20, 3, 21, { formula: 'Z45', result: summary.totalGeceHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
+    setMergedCell(ws1, 3, 22, 3, 26, 'HAFTA TATİLİ ÇALIŞMA SAATİ', { font: FONT_LABEL_SM, alignment: { horizontal: 'left', vertical: 'middle', wrapText: true } });
+    setMergedCell(ws1, 3, 27, 3, 30, { formula: 'Z46', result: summary.haftaTatiliHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
 
     setMergedCell(ws1, 4, 16, 4, 19, 'MANEVRA TAZ. SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
     setMergedCell(ws1, 4, 20, 4, 21, {
       formula: "'Manevra & İş Treni'!G40+'Manevra & İş Treni'!I41",
       result: summary.manevraTotalHours
-    }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
-    setMergedCell(ws1, 4, 22, 4, 26, 'VARDİYA DEĞİŞİMİ ÇAL.SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 4, 27, 4, 30, { formula: 'Z47', result: summary.vardiyaDegisimiHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    }, { font: FONT_DATA_BOLD, numFmt: 'General' });
+    setMergedCell(ws1, 4, 22, 4, 26, 'VARDİYA DEĞİŞİMİ ÇAL.SAATİ', { font: FONT_LABEL_SM, alignment: { horizontal: 'left', vertical: 'middle', wrapText: true } });
+    setMergedCell(ws1, 4, 27, 4, 30, { formula: 'Z47', result: summary.vardiyaDegisimiHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
 
     setMergedCell(ws1, 5, 16, 5, 19, 'İŞ TRENİ SAYISI', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
     setMergedCell(ws1, 5, 20, 5, 21, {
       formula: "'Manevra & İş Treni'!N40",
       result: summary.isTreniCount
     }, { font: FONT_DATA_BOLD, numFmt: '0' });
-    setMergedCell(ws1, 5, 22, 5, 26, 'ULUSAL BAYRAM GENEL TATİL ÇAL. SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
+    setMergedCell(ws1, 5, 22, 5, 26, 'ULUSAL BAYRAM GENEL TATİL ÇAL. SAATİ', { font: FONT_LABEL_SM, alignment: { horizontal: 'left', vertical: 'middle', wrapText: true } });
     setMergedCell(ws1, 5, 27, 5, 30, {
       formula: 'SUM(N9:N40)+SUM(AC9:AC40)',
       result: summary.ulusalBayramHours
-    }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    }, { font: FONT_DATA_BOLD, numFmt: 'General' });
 
     // Tablo başlıkları (Satır 6..8) - Sol (offset 0) ve Sağ (offset 15)
     ws1.getRow(6).height = 14;
@@ -373,11 +375,11 @@
     setMergedCell(ws1, 41, 8, 42, 9, {
       formula: 'SUM(H9:H40)+SUM(I9:I40)/60',
       result: summary.leftFiiliHours
-    }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
     setMergedCell(ws1, 41, 10, 42, 11, {
       formula: 'SUM(J9:J40)+SUM(K9:K40)/60',
       result: summary.leftGeceHours
-    }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
     setMergedCell(ws1, 41, 12, 42, 13, '', {});
     setMergedCell(ws1, 41, 14, 42, 15, '', {});
     setMergedCell(ws1, 42, 1, 47, 2, '', {});
@@ -386,66 +388,66 @@
 
     // Sağ alt özet
     setMergedCell(ws1, 41, 16, 41, 18, 'ULUSAL BAY. GEN. TATİL', { font: FONT_HEADER, fill: FILL_HEADER });
-    setMergedCell(ws1, 41, 19, 41, 19, { formula: 'SUM(N9:N40)', result: 0 }, { font: FONT_DATA, numFmt: '0.##' });
+    setMergedCell(ws1, 41, 19, 41, 19, { formula: 'SUM(N9:N40)', result: 0 }, { font: FONT_DATA, numFmt: 'General' });
     setMergedCell(ws1, 41, 20, 41, 20, '+', { font: FONT_LABEL });
-    setMergedCell(ws1, 41, 21, 41, 21, { formula: 'SUM(AC9:AC40)', result: 0 }, { font: FONT_DATA, numFmt: '0.##' });
+    setMergedCell(ws1, 41, 21, 41, 21, { formula: 'SUM(AC9:AC40)', result: 0 }, { font: FONT_DATA, numFmt: 'General' });
     setMergedCell(ws1, 41, 22, 41, 22, 'ÇAL. SAATİ TOP.', { font: FONT_HEADER, fill: FILL_HEADER });
     setMergedCell(ws1, 41, 23, 41, 24, {
       formula: 'SUM(W9:W40)+SUM(X9:X40)/60',
       result: summary.rightFiiliHours
-    }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
     setMergedCell(ws1, 41, 25, 41, 26, {
       formula: 'SUM(Y9:Y40)+SUM(Z9:Z40)/60',
       result: summary.rightGeceHours
-    }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
     setMergedCell(ws1, 41, 27, 41, 30, '', {});
 
     // Satır 42: FİİLİ ÇALIŞMA SAATİ
     setMergedCell(ws1, 42, 16, 42, 19, 'FİİLİ ÇALIŞMA SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 42, 20, 42, 21, { formula: 'H41', result: summary.leftFiiliHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 42, 20, 42, 21, { formula: 'H41', result: summary.leftFiiliHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
     setMergedCell(ws1, 42, 22, 42, 22, '+', { font: FONT_LABEL });
-    setMergedCell(ws1, 42, 23, 42, 24, { formula: 'W41', result: summary.rightFiiliHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 42, 23, 42, 24, { formula: 'W41', result: summary.rightFiiliHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
     setMergedCell(ws1, 42, 25, 42, 25, '=', { font: FONT_LABEL });
-    setMergedCell(ws1, 42, 26, 42, 27, { formula: 'T42+W42', result: summary.totalFiiliHours }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    setMergedCell(ws1, 42, 26, 42, 27, { formula: 'T42+W42', result: summary.totalFiiliHours }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
     setMergedCell(ws1, 42, 28, 42, 29, 'HAFTA TATİLİ GÜNÜ', { font: FONT_HEADER });
     setMergedCell(ws1, 42, 30, 42, 30, '', {});
 
     // Satır 43: AYLIK ÇALIŞMA SAATİ
     setMergedCell(ws1, 43, 16, 43, 19, 'AYLIK ÇALIŞMA SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 43, 20, 43, 21, 7.5, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 43, 20, 43, 21, 7.5, { font: FONT_DATA_BOLD, numFmt: 'General' });
     setMergedCell(ws1, 43, 22, 43, 22, 'X', { font: FONT_LABEL });
     setMergedCell(ws1, 43, 23, 43, 24, summary.monthlyWorkingDays, { font: FONT_DATA_BOLD, numFmt: '0' });
     setMergedCell(ws1, 43, 25, 43, 25, '=', { font: FONT_LABEL });
-    setMergedCell(ws1, 43, 26, 43, 27, { formula: 'T43*W43', result: summary.monthlyTargetHours }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    setMergedCell(ws1, 43, 26, 43, 27, { formula: 'T43*W43', result: summary.monthlyTargetHours }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
     setMergedCell(ws1, 43, 28, 43, 30, 'SERVİS MÜDÜRÜ', { font: FONT_LABEL, fill: FILL_HEADER });
 
     // Satır 44: FAZLA MESAİ SAATİ
     setMergedCell(ws1, 44, 16, 44, 19, 'FAZLA MESAİ SAATİ', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 44, 20, 44, 27, { formula: 'MAX(0,Z42-Z43)', result: summary.overtimeHours }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    setMergedCell(ws1, 44, 20, 44, 27, { formula: 'MAX(0,Z42-Z43)', result: summary.overtimeHours }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
 
     // Satır 45: GECE ÇALIŞMASI
     setMergedCell(ws1, 45, 16, 45, 19, 'GECE ÇALIŞMASI', { font: FONT_LABEL, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 45, 20, 45, 21, { formula: 'J41', result: summary.leftGeceHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 45, 20, 45, 21, { formula: 'J41', result: summary.leftGeceHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
     setMergedCell(ws1, 45, 22, 45, 22, '+', { font: FONT_LABEL });
-    setMergedCell(ws1, 45, 23, 45, 24, { formula: 'Y41', result: summary.rightGeceHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 45, 23, 45, 24, { formula: 'Y41', result: summary.rightGeceHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
     setMergedCell(ws1, 45, 25, 45, 25, '=', { font: FONT_LABEL });
-    setMergedCell(ws1, 45, 26, 45, 27, { formula: 'T45+W45', result: summary.totalGeceHours }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    setMergedCell(ws1, 45, 26, 45, 27, { formula: 'T45+W45', result: summary.totalGeceHours }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
 
     // Satır 46: HAFTA TATİLİ ÇALIŞMA SAATİ
     setMergedCell(ws1, 46, 16, 46, 19, 'HAFTA TATİLİ ÇALIŞMA SAATİ', { font: FONT_HEADER, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 46, 20, 46, 21, { formula: 'SUM(L9:L40)', result: 0 }, { font: FONT_DATA, numFmt: '0.##' });
+    setMergedCell(ws1, 46, 20, 46, 21, { formula: 'SUM(L9:L40)', result: 0 }, { font: FONT_DATA, numFmt: 'General' });
     setMergedCell(ws1, 46, 22, 46, 22, '+', { font: FONT_LABEL });
-    setMergedCell(ws1, 46, 23, 46, 24, { formula: 'SUM(AA9:AA40)', result: 0 }, { font: FONT_DATA, numFmt: '0.##' });
+    setMergedCell(ws1, 46, 23, 46, 24, { formula: 'SUM(AA9:AA40)', result: 0 }, { font: FONT_DATA, numFmt: 'General' });
     setMergedCell(ws1, 46, 25, 46, 25, '=', { font: FONT_LABEL });
-    setMergedCell(ws1, 46, 26, 46, 27, { formula: 'T46+W46', result: summary.haftaTatiliHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 46, 26, 46, 27, { formula: 'T46+W46', result: summary.haftaTatiliHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
 
     // Satır 47: VARDİYA DEĞİŞİMİ ÇAL. SAATİ
     setMergedCell(ws1, 47, 16, 47, 19, 'VARDİYA DEĞİŞİMİ ÇAL. SAATİ', { font: FONT_HEADER, alignment: { horizontal: 'left', vertical: 'middle' } });
-    setMergedCell(ws1, 47, 20, 47, 21, { formula: 'SUM(M9:M40)', result: 0 }, { font: FONT_DATA, numFmt: '0.##' });
+    setMergedCell(ws1, 47, 20, 47, 21, { formula: 'SUM(M9:M40)', result: 0 }, { font: FONT_DATA, numFmt: 'General' });
     setMergedCell(ws1, 47, 22, 47, 22, '+', { font: FONT_LABEL });
-    setMergedCell(ws1, 47, 23, 47, 24, { formula: 'SUM(AB9:AB40)', result: 0 }, { font: FONT_DATA, numFmt: '0.##' });
+    setMergedCell(ws1, 47, 23, 47, 24, { formula: 'SUM(AB9:AB40)', result: 0 }, { font: FONT_DATA, numFmt: 'General' });
     setMergedCell(ws1, 47, 25, 47, 25, '=', { font: FONT_LABEL });
-    setMergedCell(ws1, 47, 26, 47, 27, { formula: 'T47+W47', result: summary.vardiyaDegisimiHours }, { font: FONT_DATA_BOLD, numFmt: '0.##' });
+    setMergedCell(ws1, 47, 26, 47, 27, { formula: 'T47+W47', result: summary.vardiyaDegisimiHours }, { font: FONT_DATA_BOLD, numFmt: 'General' });
 
     // Servis müdürü imza alanı (AB44:AD47)
     setMergedCell(ws1, 44, 28, 47, 30, '', {});
@@ -630,7 +632,7 @@
     setMergedCell(ws2, 40, 7, 40, 8, {
       formula: 'SUM(G9:G39)+SUM(H9:H39)/60',
       result: summary.manevraKendiHours
-    }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
     setMergedCell(ws2, 40, 9, 40, 10, '', {});
     setMergedCell(ws2, 40, 11, 41, 11, '', {});
 
@@ -643,7 +645,7 @@
     setMergedCell(ws2, 41, 9, 41, 10, {
       formula: 'SUM(I9:I39)+SUM(J9:J39)/60',
       result: summary.manevraBaskaHours
-    }, { font: FONT_DATA_BOLD, numFmt: '0.##', fill: FILL_SUMMARY });
+    }, { font: FONT_DATA_BOLD, numFmt: 'General', fill: FILL_SUMMARY });
 
     setMergedCell(ws2, 40, 12, 41, 13, 'TOPLAM İŞTRENİ SAYISI', { font: FONT_LABEL, fill: FILL_HEADER });
     setMergedCell(ws2, 40, 14, 41, 17, {

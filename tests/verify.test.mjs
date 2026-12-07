@@ -133,9 +133,9 @@ test('2 sayfalı gerçek Excel (.xlsx) çıktısı doğru formüller ve değerle
   assert.ok(ws1, 'Puantaj (4011) sayfası mevcut olmalı');
   assert.ok(ws2, 'Manevra & İş Treni sayfası mevcut olmalı');
 
-  // Personel adı
+  // Personel adı ve no
   assert.equal(ws1.getCell('C3').value, 'Oğuzhan Bıçakçı');
-  assert.equal(ws1.getCell('J3').value, '10006644');
+  assert.equal(ws1.getCell('L3').value, '10006644');
 
   // 1.11.2026 gündüz saati: 08:00 - 19:00 -> 10:00 fiili
   assert.equal(ws1.getCell('D9').value, 8);
@@ -218,9 +218,20 @@ test('Özet girişten otomatik oluşturma: Ambar->Akımtek, İş Treni (+30dk), 
   assert.equal(s.totalFiiliHours, 196.5);
   assert.equal(s.overtimeHours, 9);
   assert.equal(s.totalGeceHours, 26);
+  // Gece çalışmaları sol (1-16) ve sağ (17-30) tarafa dengeli dağılmalı
+  assert.equal(s.leftGeceHours, 13);
+  assert.equal(s.rightGeceHours, 13);
   assert.equal(s.isTreniCount, 2);
   // 3*2 Akımtek + 4 ADF + 2 Anaikmal + 2 Raykaynak = 14 saat manevra
   assert.equal(s.manevraTotalHours, 14);
   assert.equal(res.manevraRows.filter(r => r.istasyon === 'ADF').length, 2);
+  // Hafta sonu (Cumartesi/Pazar) ADF/Anaikmal/Raykaynak yazılmamalı
+  for (const r of res.manevraRows) {
+    if (['ADF', 'Anaikmal', 'Raykaynak'].includes(r.istasyon)) {
+      const dow = Core.getDayOfWeek(2026, 10, r.day);
+      assert.notEqual(dow, 0);
+      assert.notEqual(dow, 6);
+    }
+  }
   assert.equal(Core.validateState(state).length, 0);
 });

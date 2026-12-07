@@ -366,6 +366,7 @@
     for (let d = 1; d <= daysCount; d++) {
       const r = realDays[d] || createEmptyRealDay(d);
       if (r.type === 'gunduz') {
+        modelDays[d].verilenGorev = 'Gar Manevra';
         modelDays[d].segments.push(createShiftSegment('gunduz'));
         if (r.manevra && r.manevra.enabled && r.manevra.istasyon) {
           manevraRows.push({
@@ -378,7 +379,7 @@
           });
         }
       } else if (r.type === 'ambar') {
-        modelDays[d].verilenGorev = 'Ambar';
+        modelDays[d].verilenGorev = 'Ambar Manevra';
         modelDays[d].segments.push(createShiftSegment('ambar'));
         manevraRows.push({
           id: `m-${d}`,
@@ -391,7 +392,7 @@
       } else if (r.type === 'istreni') {
         const start = (r.isTreni && r.isTreni.start) || '08:00';
         const end = computeIsTreniEndTime(r.isTreni);
-        modelDays[d].verilenGorev = 'İş tren';
+        modelDays[d].verilenGorev = 'İş treni';
         modelDays[d].segments.push(createShiftSegment('istreni', { start, end }));
         isTreniRows.push({
           id: `it-${d}`,
@@ -439,6 +440,7 @@
             if (!allowLockedRest && lockedRest[d]) continue;
             if (canPlaceWork([d])) {
               modelDays[d].isDinlenme = false;
+              modelDays[d].verilenGorev = 'Gar Manevra';
               modelDays[d].segments.push(makeDayShiftFromFiili(blk.fiiliMin));
               workArr[d] = true;
               placed = true;
@@ -632,20 +634,30 @@
 
       const gorev = (mDay.verilenGorev || '').trim().toLowerCase();
       const ist = (row.istasyon || '').trim().toLowerCase();
+      const isAmbar = gorev === 'ambar' || gorev === 'ambar manevra';
+      const isIsTreni = gorev === 'iş tren' || gorev === 'iş treni';
 
-      if (ist === 'akımtek' && gorev !== 'ambar') {
+      if (ist === 'akımtek' && !isAmbar) {
         warnings.push({
           level: 'warning',
           code: 'AKIMTEK_NOT_AMBAR',
-          message: `${dateStr}: Arka sayfada Akımtek var ancak ön sayfada 'Ambar' yazmıyor.`
+          message: `${dateStr}: Arka sayfada Akımtek var ancak ön sayfada 'Ambar Manevra' yazmıyor.`
         });
       } else if (['adf', 'anaikmal', 'raykaynak'].includes(ist)) {
+        const dow = getDayOfWeek(state.year, state.monthIndex, row.day);
+        if (dow === 0 || dow === 6) {
+          warnings.push({
+            level: 'error',
+            code: 'MANEVRA_ON_WEEKEND',
+            message: `${dateStr} (${row.istasyon}): Cumartesi ve Pazar günleri ADF / Anaikmal / Raykaynak gidilmez; yalnızca hafta içi Gündüz günlerine yazılmalıdır.`
+          });
+        }
         const hasDayShift = (mDay.segments || []).some(s => !s.isNight);
-        if (gorev === 'ambar' || gorev === 'iş tren' || !hasDayShift) {
+        if (isAmbar || isIsTreni || !hasDayShift) {
           warnings.push({
             level: 'error',
             code: 'MANEVRA_NOT_GUNDUZ',
-            message: `${dateStr} (${row.istasyon}): ADF / Anaikmal / Raykaynak kayıtları ön sayfada Gündüz (Gar) çalışılan bir güne denk gelmelidir.`
+            message: `${dateStr} (${row.istasyon}): ADF / Anaikmal / Raykaynak kayıtları ön sayfada Gündüz (Gar Manevra) çalışılan bir güne denk gelmelidir.`
           });
         }
       }
@@ -656,7 +668,7 @@
       const mDay = modelDays[d];
       if (!mDay || mDay.isDinlenme) continue;
       const gorev = (mDay.verilenGorev || '').trim().toLowerCase();
-      if (gorev === 'ambar') {
+      if (gorev === 'ambar' || gorev === 'ambar manevra') {
         const hasAkimtek = (state.manevraRows || []).some(r => r.day === d && r.istasyon.toLowerCase() === 'akımtek');
         if (!hasAkimtek) {
           warnings.push({
@@ -672,7 +684,7 @@
           warnings.push({
             level: 'warning',
             code: 'ISTRENI_MISSING_BACK',
-            message: `${formatDateTR(state.year, state.monthIndex, d, false)}: Ön sayfada İş tren yazılı ancak arka sayfada (M.5513) Tren No / Güzergah eksik.`
+            message: `${formatDateTR(state.year, state.monthIndex, d, false)}: Ön sayfada İş treni yazılı ancak arka sayfada (M.5513) Tren No / Güzergah eksik.`
           });
         }
       }
@@ -709,11 +721,11 @@
 
     for (const d of [1, 2, 3, 4, 5, 13, 23, 24, 26, 29, 30]) {
       state.realDays[d].type = 'gunduz';
-      setModel(d, { segments: [createShiftSegment('gunduz')] });
+      setModel(d, { verilenGorev: 'Gar Manevra', segments: [createShiftSegment('gunduz')] });
     }
     for (const d of [6, 11, 12]) {
       state.realDays[d].type = 'ambar';
-      setModel(d, { verilenGorev: 'Ambar', segments: [createShiftSegment('ambar')] });
+      setModel(d, { verilenGorev: 'Ambar Manevra', segments: [createShiftSegment('ambar')] });
     }
     for (const d of [7, 14, 19, 22, 25, 27]) {
       state.realDays[d].type = 'dinlenme';
@@ -737,16 +749,16 @@
     setModel(21, { segments: [createShiftSegment('gece_bit')] });
 
     // 28.11: 08:00-17:00 (8 saat)
-    setModel(28, { segments: [createShiftSegment('gunduz_8')] });
+    setModel(28, { verilenGorev: 'Gar Manevra', segments: [createShiftSegment('gunduz_8')] });
 
     // İş trenleri (15.11 ve 16.11)
     state.realDays[15].type = 'istreni';
     state.realDays[15].isTreni = { start: '08:00', garDonus: '18:00', addHalfHour: true, trenNo: '23005', guzergah: 'Marşandiz-Esenkent' };
-    setModel(15, { verilenGorev: 'İş tren', segments: [createShiftSegment('istreni', { start: '08:00', end: '18:30' })] });
+    setModel(15, { verilenGorev: 'İş treni', segments: [createShiftSegment('istreni', { start: '08:00', end: '18:30' })] });
 
     state.realDays[16].type = 'istreni';
     state.realDays[16].isTreni = { start: '08:00', garDonus: '18:30', addHalfHour: true, trenNo: '23005', guzergah: 'Marşandiz-Esenkent' };
-    setModel(16, { verilenGorev: 'İş tren', segments: [createShiftSegment('istreni', { start: '08:00', end: '19:00' })] });
+    setModel(16, { verilenGorev: 'İş treni', segments: [createShiftSegment('istreni', { start: '08:00', end: '19:00' })] });
 
     // Gerçek gündüz manevraları
     state.realDays[23].manevra = { enabled: true, istasyon: 'ADF', start: '13:00', end: '15:00', scope: 'kendi' };
@@ -909,7 +921,7 @@
       const d = Number(dStr);
       const it = isTreniByDay[d];
       fixedWork[d] = true;
-      modelDays[d].verilenGorev = 'İş tren';
+      modelDays[d].verilenGorev = 'İş treni';
       modelDays[d].segments.push(createShiftSegment('istreni', { start: it.start, end: it.end }));
       realDays[d].type = 'istreni';
       realDays[d].isTreni = {
@@ -921,34 +933,31 @@
       };
     }
 
-    // Gece bloklarını yerleştir (maxChunkSize: 3, sıkışırsa 5 veya 1 dene)
+    // Gece bloklarını yerleştir: Sol (1-16) ve Sağ (17-son) yarılar arasında dengeli dağıt
     function tryPlaceNights(kNights) {
       if (kNights === 0) return { segmentsByDay: {}, occupied: fixedWork.slice() };
-      for (const maxChunk of [3, 5, 1]) {
+
+      const leftTarget = kNights >= 2 ? Math.ceil(kNights / 2) : kNights;
+      const rightTarget = kNights - leftTarget;
+
+      function placeChunksInRange(occ, segMap, count, minDay, maxDay, maxChunk) {
+        if (count === 0) return true;
         const chunks = [];
-        let rem = kNights;
+        let rem = count;
         while (rem > 0) {
           const take = Math.min(maxChunk, rem);
           chunks.push(take);
           rem -= take;
         }
-
-        const occ = fixedWork.slice();
-        const segMap = {};
-        let ok = true;
-
         for (const m of chunks) {
-          const span = m + 1; // m gece -> m+1 takvim günü
+          const span = m + 1;
           let placedStart = -1;
-
-          for (let s = 1; s <= daysCount - span + 1; s++) {
+          for (let s = minDay; s <= maxDay - span + 1; s++) {
             let clash = false;
             for (let k = 0; k < span; k++) {
               if (occ[s + k]) { clash = true; break; }
             }
             if (clash) continue;
-
-            // Ardışık 6 gün kontrolü (öncesi/sonrası sabit iş treni ile birleşirse diye)
             const testArr = occ.slice();
             for (let k = 0; k < span; k++) testArr[s + k] = true;
             if (getMaxConsecutiveWorkStreak(testArr).violations.length === 0) {
@@ -956,12 +965,7 @@
               break;
             }
           }
-
-          if (placedStart === -1) {
-            ok = false;
-            break;
-          }
-
+          if (placedStart === -1) return false;
           for (let k = 0; k < span; k++) {
             occ[placedStart + k] = true;
             if (!segMap[placedStart + k]) segMap[placedStart + k] = [];
@@ -971,8 +975,28 @@
             segMap[placedStart + n + 1].unshift(createShiftSegment('gece_bit'));
           }
         }
+        return true;
+      }
 
-        if (ok) return { segmentsByDay: segMap, occupied: occ };
+      // Önce Sol (1-16) + Sağ (17-daysCount) dengeli yerleşimi dene
+      for (const maxChunk of [3, 5, 1]) {
+        const occ = fixedWork.slice();
+        const segMap = {};
+        if (
+          placeChunksInRange(occ, segMap, leftTarget, 1, 16, maxChunk) &&
+          placeChunksInRange(occ, segMap, rightTarget, 17, daysCount, maxChunk)
+        ) {
+          return { segmentsByDay: segMap, occupied: occ };
+        }
+      }
+
+      // Sıkışırsa tüm ay içinde esnek yerleşimi dene
+      for (const maxChunk of [3, 5, 1]) {
+        const occ = fixedWork.slice();
+        const segMap = {};
+        if (placeChunksInRange(occ, segMap, kNights, 1, daysCount, maxChunk)) {
+          return { segmentsByDay: segMap, occupied: occ };
+        }
       }
       return null;
     }
@@ -1097,7 +1121,7 @@
     let gIdx = 0;
     for (const d of selectedOther) {
       if (ambarDaySet.has(d)) {
-        modelDays[d].verilenGorev = 'Ambar';
+        modelDays[d].verilenGorev = 'Ambar Manevra';
         modelDays[d].segments.push(createShiftSegment('ambar'));
         realDays[d].type = 'ambar';
         manevraRows.push({
@@ -1110,6 +1134,7 @@
         });
       } else {
         const fiiliMin = dayShiftsMin[gIdx++];
+        modelDays[d].verilenGorev = 'Gar Manevra';
         modelDays[d].segments.push(makeDayShiftFromFiili(fiiliMin));
         realDays[d].type = 'gunduz';
         gunduzDays.push(d);
@@ -1126,21 +1151,26 @@
       }
     }
 
-    // Arka sayfa ADF / Anaikmal / Raykaynak kayıtlarını Gündüz (Gar) günlerine yerleştir
+    // Arka sayfa ADF / Anaikmal / Raykaynak kayıtlarını YALNIZCA hafta içi Gündüz (Gar) günlerine yerleştir
     const extraChunks = [
       ...splitManevraHoursToChunks(summaryInput.adfHours, 'ADF'),
       ...splitManevraHoursToChunks(summaryInput.anaikmalHours, 'Anaikmal'),
       ...splitManevraHoursToChunks(summaryInput.raykaynakHours, 'Raykaynak')
     ];
 
-    if (extraChunks.length > gunduzDays.length) {
+    const weekdayGunduzDays = gunduzDays.filter((d) => {
+      const dow = getDayOfWeek(year, monthIndex, d);
+      return dow !== 0 && dow !== 6;
+    });
+
+    if (extraChunks.length > weekdayGunduzDays.length) {
       return {
-        error: `Arka sayfa için ${extraChunks.length} adet Gündüz manevra günü gerekiyor (ADF/Anaikmal/Raykaynak 2'şer saatlik dilimler halinde Gündüz günlerine yazılır), ancak tabloda yalnızca ${gunduzDays.length} Gündüz günü var.`
+        error: `Arka sayfa için ${extraChunks.length} adet hafta içi Gündüz manevra günü gerekiyor (Cumartesi/Pazar günleri ADF/Anaikmal/Raykaynak yazılmaz), ancak tabloda yalnızca ${weekdayGunduzDays.length} hafta içi Gündüz günü var.`
       };
     }
 
     for (let i = 0; i < extraChunks.length; i++) {
-      const gDay = gunduzDays[i];
+      const gDay = weekdayGunduzDays[i];
       const ch = extraChunks[i];
       const startMin = 10 * 60;
       const endMin = startMin + ch.durMin;
