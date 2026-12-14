@@ -94,6 +94,7 @@
     document.getElementById('autoTotalHours').value = a.totalHours ?? 196.5;
     document.getElementById('autoNightCount').value = a.nightCount ?? 0;
     document.getElementById('autoAmbarCount').value = a.ambarCount ?? 0;
+    document.getElementById('autoSincanCount').value = a.sincanCount ?? 0;
     document.getElementById('autoAdfHours').value = a.adfHours ?? 0;
     document.getElementById('autoAnaikmalHours').value = a.anaikmalHours ?? 0;
     document.getElementById('autoRaykaynakHours').value = a.raykaynakHours ?? 0;
@@ -171,6 +172,8 @@
     const nightDiffMin = nightMin - realNights * 720;
     const ambarCount = Math.max(0, Math.trunc(Number(a.ambarCount) || 0));
     const ambarMin = ambarCount * 540;
+    const sincanCount = Math.max(0, Math.trunc(Number(a.sincanCount) || 0));
+    const sincanMin = sincanCount * 600;
 
     let isTreniMin = 0;
     for (const it of a.isTreniItems || []) {
@@ -179,12 +182,12 @@
       if (s !== null && e !== null && e > s) isTreniMin += e - s;
     }
 
-    const remDayMin = totalMin - isTreniMin - nightMin - ambarMin;
+    const remDayMin = totalMin - isTreniMin - nightMin - ambarMin - sincanMin;
     const hintEl = document.getElementById('autoPreviewHint');
 
     if (remDayMin < 0) {
       hintEl.className = 'alert alert-error';
-      hintEl.innerHTML = `<strong>Dikkat:</strong> Gece (${Core.formatDecimalHoursTR(nightMin / 60)}s) + Ambar (${Core.formatDecimalHoursTR(ambarMin / 60)}s) + İş Treni (${Core.formatDecimalHoursTR(isTreniMin / 60)}s) toplamı girilen toplam saati (${Core.formatDecimalHoursTR(totalMin / 60)}s) aşıyor.`;
+      hintEl.innerHTML = `<strong>Dikkat:</strong> Gece (${Core.formatDecimalHoursTR(nightMin / 60)}s) + Ambar (${Core.formatDecimalHoursTR(ambarMin / 60)}s) + Sincan Kursu (${Core.formatDecimalHoursTR(sincanMin / 60)}s) + İş Treni (${Core.formatDecimalHoursTR(isTreniMin / 60)}s) toplamı girilen toplam saati (${Core.formatDecimalHoursTR(totalMin / 60)}s) aşıyor.`;
       return;
     }
 
@@ -203,6 +206,7 @@
       <strong>Otomatik Plan Özeti (${daysCount} gün):</strong>
       Gece: ${nightText} &bull;
       Ambar: <strong>${ambarCount} gün</strong> (${Core.formatDecimalHoursTR(ambarMin / 60)}s + Akımtek) &bull;
+      Sincan Kursu: <strong>${sincanCount} gün</strong> (${Core.formatDecimalHoursTR(sincanMin / 60)}s + arka 5s) &bull;
       İş Treni: <strong>${(a.isTreniItems || []).length} gün</strong> (${Core.formatDecimalHoursTR(isTreniMin / 60)}s) &bull;
       Kalan Gündüz (Gar Manevra): <strong>${shiftSummary}</strong>
     `;
@@ -390,6 +394,7 @@
       const pills = [
         { type: 'gunduz', label: 'Gündüz (10s)' },
         { type: 'ambar', label: 'Ambar (9s)' },
+        { type: 'sincan', label: 'Sincan Kursu (10s)' },
         { type: 'gece', label: 'Gece (18-08)' },
         { type: 'istreni', label: 'İş Treni' },
         { type: 'dinlenme', label: 'Dinlenme' },
@@ -567,6 +572,7 @@
     bindAutoNum('autoTotalHours', 'totalHours', true);
     bindAutoNum('autoNightCount', 'nightCount', false);
     bindAutoNum('autoAmbarCount', 'ambarCount', false);
+    bindAutoNum('autoSincanCount', 'sincanCount', false);
     bindAutoNum('autoAdfHours', 'adfHours', true);
     bindAutoNum('autoAnaikmalHours', 'anaikmalHours', true);
     bindAutoNum('autoRaykaynakHours', 'raykaynakHours', true);

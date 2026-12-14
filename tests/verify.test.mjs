@@ -53,6 +53,37 @@ test('2 gerçek gece vardiyası -> 9 saat artan süre 1 gündüz (08:00-18:00) o
   assert.equal(Core.validateState(state).length, 0);
 });
 
+test('Sincan Kursu: 08:00-18:00 (0 mola = 10s fiili) ve arka sayfada aynı tarihe 10:00-15:00 (5s)', () => {
+  const state = Core.createInitialState(2026, 10);
+  const res = Core.generateAutoScheduleFromSummary(state, {
+    totalHours: 100,
+    nightCount: 0,
+    ambarCount: 0,
+    sincanCount: 2,
+    adfHours: 0,
+    anaikmalHours: 0,
+    raykaynakHours: 0,
+    isTreniItems: []
+  });
+
+  assert.equal(res.error, undefined);
+  state.modelDays = res.modelDays;
+  state.manevraRows = res.manevraRows;
+  state.isTreniRows = res.isTreniRows;
+
+  const s = Core.calculateSummary(state);
+  assert.equal(s.totalFiiliHours, 100);
+  assert.equal(s.manevraTotalHours, 10); // 2 * 5s Sincan Kursu
+  const sincanRows = res.manevraRows.filter(r => r.istasyon === 'Sincan Kursu');
+  assert.equal(sincanRows.length, 2);
+  for (const r of sincanRows) {
+    assert.equal(res.modelDays[r.day].verilenGorev, 'Sincan Kursu');
+    assert.equal(r.start, '10:00');
+    assert.equal(r.end, '15:00');
+  }
+  assert.equal(Core.validateState(state).length, 0);
+});
+
 test('5 gerçek gece vardiyası -> 22.5 saat artan süre 3 ekstra gece vardiyasına dönüşür', () => {
   const state = Core.createInitialState(2026, 10);
   // 5 gece (her biri 12s = 60s toplam fiili)
@@ -72,6 +103,37 @@ test('5 gerçek gece vardiyası -> 22.5 saat artan süre 3 ekstra gece vardiyas�
   assert.equal(res.meta.unplacedMinutes, 0);
   assert.equal(s.totalFiiliHours, 60); // 5 * 12 = 60
   assert.equal(s.totalGeceHours, 52); // (5 + 3) * 6.5 = 52
+  assert.equal(Core.validateState(state).length, 0);
+});
+
+test('Sincan Kursu: 08:00-18:00 (0 mola = 10s fiili) ve arka sayfada aynı tarihe 10:00-15:00 (5s)', () => {
+  const state = Core.createInitialState(2026, 10);
+  const res = Core.generateAutoScheduleFromSummary(state, {
+    totalHours: 100,
+    nightCount: 0,
+    ambarCount: 0,
+    sincanCount: 2,
+    adfHours: 0,
+    anaikmalHours: 0,
+    raykaynakHours: 0,
+    isTreniItems: []
+  });
+
+  assert.equal(res.error, undefined);
+  state.modelDays = res.modelDays;
+  state.manevraRows = res.manevraRows;
+  state.isTreniRows = res.isTreniRows;
+
+  const s = Core.calculateSummary(state);
+  assert.equal(s.totalFiiliHours, 100);
+  assert.equal(s.manevraTotalHours, 10); // 2 * 5s Sincan Kursu
+  const sincanRows = res.manevraRows.filter(r => r.istasyon === 'Sincan Kursu');
+  assert.equal(sincanRows.length, 2);
+  for (const r of sincanRows) {
+    assert.equal(res.modelDays[r.day].verilenGorev, 'Sincan Kursu');
+    assert.equal(r.start, '10:00');
+    assert.equal(r.end, '15:00');
+  }
   assert.equal(Core.validateState(state).length, 0);
 });
 
@@ -106,6 +168,37 @@ test('Ambar, İş Treni (+30 dk) ve Gündüz Manevra otomatik arka sayfa eşleş
   assert.equal(s.isTreniCount, 1);
   assert.equal(state.manevraRows.find(r => r.day === 6)?.istasyon, 'Akımtek');
   assert.equal(state.manevraRows.find(r => r.day === 23)?.istasyon, 'Raykaynak');
+  assert.equal(Core.validateState(state).length, 0);
+});
+
+test('Sincan Kursu: 08:00-18:00 (0 mola = 10s fiili) ve arka sayfada aynı tarihe 10:00-15:00 (5s)', () => {
+  const state = Core.createInitialState(2026, 10);
+  const res = Core.generateAutoScheduleFromSummary(state, {
+    totalHours: 100,
+    nightCount: 0,
+    ambarCount: 0,
+    sincanCount: 2,
+    adfHours: 0,
+    anaikmalHours: 0,
+    raykaynakHours: 0,
+    isTreniItems: []
+  });
+
+  assert.equal(res.error, undefined);
+  state.modelDays = res.modelDays;
+  state.manevraRows = res.manevraRows;
+  state.isTreniRows = res.isTreniRows;
+
+  const s = Core.calculateSummary(state);
+  assert.equal(s.totalFiiliHours, 100);
+  assert.equal(s.manevraTotalHours, 10); // 2 * 5s Sincan Kursu
+  const sincanRows = res.manevraRows.filter(r => r.istasyon === 'Sincan Kursu');
+  assert.equal(sincanRows.length, 2);
+  for (const r of sincanRows) {
+    assert.equal(res.modelDays[r.day].verilenGorev, 'Sincan Kursu');
+    assert.equal(r.start, '10:00');
+    assert.equal(r.end, '15:00');
+  }
   assert.equal(Core.validateState(state).length, 0);
 });
 
@@ -193,6 +286,37 @@ test('Özet girişten otomatik oluşturma: 1 gece -> 2 gece (15s) ve gündüzden
   assert.equal(Core.validateState(state).length, 0);
 });
 
+test('Sincan Kursu: 08:00-18:00 (0 mola = 10s fiili) ve arka sayfada aynı tarihe 10:00-15:00 (5s)', () => {
+  const state = Core.createInitialState(2026, 10);
+  const res = Core.generateAutoScheduleFromSummary(state, {
+    totalHours: 100,
+    nightCount: 0,
+    ambarCount: 0,
+    sincanCount: 2,
+    adfHours: 0,
+    anaikmalHours: 0,
+    raykaynakHours: 0,
+    isTreniItems: []
+  });
+
+  assert.equal(res.error, undefined);
+  state.modelDays = res.modelDays;
+  state.manevraRows = res.manevraRows;
+  state.isTreniRows = res.isTreniRows;
+
+  const s = Core.calculateSummary(state);
+  assert.equal(s.totalFiiliHours, 100);
+  assert.equal(s.manevraTotalHours, 10); // 2 * 5s Sincan Kursu
+  const sincanRows = res.manevraRows.filter(r => r.istasyon === 'Sincan Kursu');
+  assert.equal(sincanRows.length, 2);
+  for (const r of sincanRows) {
+    assert.equal(res.modelDays[r.day].verilenGorev, 'Sincan Kursu');
+    assert.equal(r.start, '10:00');
+    assert.equal(r.end, '15:00');
+  }
+  assert.equal(Core.validateState(state).length, 0);
+});
+
 test('Özet girişten otomatik oluşturma: Ambar->Akımtek, İş Treni (+30dk), ADF 4s (2+2), Anaikmal 2s, Raykaynak 2s', () => {
   const state = Core.createInitialState(2026, 10);
   const res = Core.generateAutoScheduleFromSummary(state, {
@@ -232,6 +356,37 @@ test('Özet girişten otomatik oluşturma: Ambar->Akımtek, İş Treni (+30dk), 
       assert.notEqual(dow, 0);
       assert.notEqual(dow, 6);
     }
+  }
+  assert.equal(Core.validateState(state).length, 0);
+});
+
+test('Sincan Kursu: 08:00-18:00 (0 mola = 10s fiili) ve arka sayfada aynı tarihe 10:00-15:00 (5s)', () => {
+  const state = Core.createInitialState(2026, 10);
+  const res = Core.generateAutoScheduleFromSummary(state, {
+    totalHours: 100,
+    nightCount: 0,
+    ambarCount: 0,
+    sincanCount: 2,
+    adfHours: 0,
+    anaikmalHours: 0,
+    raykaynakHours: 0,
+    isTreniItems: []
+  });
+
+  assert.equal(res.error, undefined);
+  state.modelDays = res.modelDays;
+  state.manevraRows = res.manevraRows;
+  state.isTreniRows = res.isTreniRows;
+
+  const s = Core.calculateSummary(state);
+  assert.equal(s.totalFiiliHours, 100);
+  assert.equal(s.manevraTotalHours, 10); // 2 * 5s Sincan Kursu
+  const sincanRows = res.manevraRows.filter(r => r.istasyon === 'Sincan Kursu');
+  assert.equal(sincanRows.length, 2);
+  for (const r of sincanRows) {
+    assert.equal(res.modelDays[r.day].verilenGorev, 'Sincan Kursu');
+    assert.equal(r.start, '10:00');
+    assert.equal(r.end, '15:00');
   }
   assert.equal(Core.validateState(state).length, 0);
 });

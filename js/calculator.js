@@ -147,6 +147,8 @@
         return { start: '08:00', end: '17:00', breakMin: 60, isNight: false };
       case 'ambar':
         return { start: '08:00', end: '18:00', breakMin: 60, isNight: false };
+      case 'sincan':
+        return { start: '08:00', end: '18:00', breakMin: 0, isNight: false };
       case 'gece_bas':
         return { start: '23:00', end: '00:00', breakMin: 0, isNight: true };
       case 'gece_bit':
@@ -223,6 +225,7 @@
         totalHours: 196.5,
         nightCount: 4,
         ambarCount: 3,
+        sincanCount: 0,
         adfHours: 4,
         anaikmalHours: 2,
         raykaynakHours: 0,
@@ -387,6 +390,17 @@
           istasyon: 'Akımtek',
           start: (r.manevra && r.manevra.start) || '10:00',
           end: (r.manevra && r.manevra.end) || '12:00',
+          scope: 'kendi'
+        });
+      } else if (r.type === 'sincan') {
+        modelDays[d].verilenGorev = 'Sincan Kursu';
+        modelDays[d].segments.push(createShiftSegment('sincan'));
+        manevraRows.push({
+          id: `m-${d}`,
+          day: d,
+          istasyon: 'Sincan Kursu',
+          start: (r.manevra && r.manevra.start) || '10:00',
+          end: (r.manevra && r.manevra.end) || '15:00',
           scope: 'kendi'
         });
       } else if (r.type === 'istreni') {
@@ -860,6 +874,7 @@
     const targetTotalMin = Math.round((Number(summaryInput.totalHours) || 0) * 60);
     const realNightCount = Math.max(0, Math.trunc(Number(summaryInput.nightCount) || 0));
     const ambarCount = Math.max(0, Math.trunc(Number(summaryInput.ambarCount) || 0));
+    const sincanCount = Math.max(0, Math.trunc(Number(summaryInput.sincanCount) || 0));
     const isTreniItems = Array.isArray(summaryInput.isTreniItems) ? summaryInput.isTreniItems : [];
 
     // 1. İş Treni saatleri (Gar dönüş + otomatik 30 dk, mola yok)
@@ -898,12 +913,15 @@
     // 3. Ambar günleri: her biri 9 saat (08:00-18:00, 1s mola)
     const ambarTotalMin = ambarCount * 540;
 
+    // 3b. Sincan Kursu günleri: her biri 10 saat (08:00-18:00, 0 mola)
+    const sincanTotalMin = sincanCount * 600;
+
     // 4. Kalan Gündüz (Gar) saati -> gece eklemesinden gelen fark otomatik düşülmüş olur
-    const dayTotalMin = targetTotalMin - isTreniTotalMin - nightTotalMin - ambarTotalMin;
+    const dayTotalMin = targetTotalMin - isTreniTotalMin - nightTotalMin - ambarTotalMin - sincanTotalMin;
     if (dayTotalMin < 0) {
-      const minNeeded = minutesToDecimalHours(isTreniTotalMin + nightTotalMin + ambarTotalMin);
+      const minNeeded = minutesToDecimalHours(isTreniTotalMin + nightTotalMin + ambarTotalMin + sincanTotalMin);
       return {
-        error: `Girilen Toplam Saat (${formatDecimalHoursTR(summaryInput.totalHours)}s), Gece + Ambar + İş Treni toplamından (${formatDecimalHoursTR(minNeeded)}s) küçük olamaz.`
+        error: `Girilen Toplam Saat (${formatDecimalHoursTR(summaryInput.totalHours)}s), Gece + Ambar + Sincan Kursu + İş Treni toplamından (${formatDecimalHoursTR(minNeeded)}s) küçük olamaz.`
       };
     }
 
@@ -1016,8 +1034,8 @@
       }
     }
 
-    // Ambar + Gündüz için boş günlerden needOther adet gün seç (6 günde 1 Dinlenme kesin korunur)
-    const needOther = ambarCount + dayShiftsMin.length;
+    // Ambar + Sincan Kursu + Gündüz için boş günlerden needOther adet gün seç (6 günde 1 Dinlenme kesin korunur)
+    const needOther = ambarCount + sincanCount + dayShiftsMin.length;
     const occupied = nightPlacement.occupied;
     const freeDays = [];
     for (let d = 1; d <= daysCount; d++) {
@@ -1115,6 +1133,17 @@
       }
     }
 
+    const sincanDaySet = new Set();
+    if (sincanCount > 0) {
+      const availForSincan = selectedOther.filter(d => !ambarDaySet.has(d));
+      const step = availForSincan.length / sincanCount;
+      for (let i = 0; i < sincanCount; i++) {
+        let idx = Math.min(availForSincan.length - 1, Math.floor(i * step));
+        while (sincanDaySet.has(availForSincan[idx]) && idx < availForSincan.length - 1) idx++;
+        sincanDaySet.add(availForSincan[idx]);
+      }
+    }
+
     const gunduzDays = [];
     const manevraRows = [];
 
@@ -1130,6 +1159,18 @@
           istasyon: 'Akımtek',
           start: '10:00',
           end: '12:00',
+          scope: 'kendi'
+        });
+      } else if (sincanDaySet.has(d)) {
+        modelDays[d].verilenGorev = 'Sincan Kursu';
+        modelDays[d].segments.push(createShiftSegment('sincan'));
+        realDays[d].type = 'sincan';
+        manevraRows.push({
+          id: `m-${d}`,
+          day: d,
+          istasyon: 'Sincan Kursu',
+          start: '10:00',
+          end: '15:00',
           scope: 'kendi'
         });
       } else {
